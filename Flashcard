@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Economics Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(45deg, #feca57, #ff9ff3);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 20px;
+            color: white;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 400px;
+            height: 280px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+            cursor: pointer;
+            max-width: 90vw;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            color: #333;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .term {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .category {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .definition {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .example {
+            margin-top: 15px;
+            font-size: 1rem;
+            font-style: italic;
+            opacity: 0.9;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            padding-top: 15px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px auto;
+            max-width: 90vw;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-mode {
+            display: none;
+        }
+
+        .quiz-mode.active {
+            display: block;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            max-width: 400px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-align: center;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .quiz-option.correct {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.3);
+        }
+
+        .quiz-option.incorrect {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .flashcard {
+                width: 350px;
+                height: 250px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .quiz-options {
+                grid-template-columns: 1fr;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 Economics Flashcards</h1>
+        <p>Master essential economic terms for high school success</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <span class="stat-number" id="currentCard">1</span>
+            <span class="stat-label">Current</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" id="totalCards">25</span>
+            <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" id="studiedCards">0</span>
+            <span class="stat-label">Studied</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number" id="quizScore">0%</span>
+            <span class="stat-label">Quiz Score</span>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-primary" onclick="toggleCard()">Flip Card</button>
+        <button class="btn btn-secondary" onclick="nextCard()">Next Card</button>
+        <button class="btn btn-secondary" onclick="prevCard()">Previous Card</button>
+        <button class="btn btn-info" onclick="toggleQuizMode()">Quiz Mode</button>
+        <button class="btn btn-info" onclick="shuffleCards()">Shuffle</button>
+        <button class="btn btn-primary" onclick="resetProgress()">Reset</button>
+    </div>
+
+    <div class="flashcard-container" id="flashcardMode">
+        <div class="flashcard" id="flashcard" onclick="toggleCard()">
+            <div class="card-face card-front">
+                <div class="category" id="category"></div>
+                <h2 class="term" id="term"></h2>
+                <p style="font-size: 0.9rem; color: #7f8c8d; margin-top: 10px;">Click to reveal definition</p>
+            </div>
+            <div class="card-face card-back">
+                <div class="definition" id="definition"></div>
+                <div class="example" id="example"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quiz-mode" id="quizMode">
+        <div class="flashcard-container">
+            <div class="card-face card-front" style="position: static; height: auto; min-height: 200px;">
+                <div class="category" id="quizCategory"></div>
+                <h2 class="term" id="quizTerm" style="color: white;"></h2>
+                <p style="color: rgba(255,255,255,0.8); margin-top: 10px;">Select the correct definition:</p>
+            </div>
+        </div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <button class="btn btn-primary" onclick="nextQuizQuestion()" id="nextQuizBtn" style="display: none;">Next Question</button>
+    </div>
+
+    <div class="navigation">
+        <button class="btn btn-secondary" onclick="jumpToCard(Math.floor(Math.random() * economicsTerms.length))">Random Card</button>
+        <button class="btn btn-info" onclick="showOnlyCategory()">Filter by Category</button>
+    </div>
+
+    <script>
+        const economicsTerms = [
+            {
+                term: "Supply and Demand",
+                definition: "The fundamental economic principle that describes the relationship between the availability of a product (supply) and the desire for that product (demand), which determines price.",
+                example: "When concert tickets are limited (low supply) but many people want them (high demand), prices increase.",
+                category: "Basic Principles"
+            },
+            {
+                term: "Scarcity",
+                definition: "The basic economic problem that arises because resources are limited while human wants are unlimited.",
+                example: "There's only so much oil in the world, making it a scarce resource that must be allocated efficiently.",
+                category: "Basic Principles"
+            },
+            {
+                term: "Opportunity Cost",
+                definition: "The value of the next best alternative that must be given up when making a choice.",
+                example: "If you spend $20 on a movie ticket, the opportunity cost might be the book you could have bought instead.",
+                category: "Basic Principles"
+            },
+            {
+                term: "GDP (Gross Domestic Product)",
+                definition: "The total monetary value of all goods and services produced within a country's borders in a specific time period.",
+                example: "The US GDP in 2023 was approximately $25 trillion, making it the world's largest economy.",
+                category: "Macroeconomics"
+            },
+            {
+                term: "Inflation",
+                definition: "A sustained increase in the general price level of goods and services in an economy over time.",
+                example: "If a gallon of milk costs $3 today but $3.15 next year, that's a 5% inflation rate.",
+                category: "Macroeconomics"
+            },
+            {
+                term: "Unemployment Rate",
+                definition: "The percentage of the labor force that is without work but actively seeking employment.",
+                example: "An unemployment rate of 4% means 4 out of every 100 people in the workforce are jobless but looking for work.",
+                category: "Macroeconomics"
+            },
+            {
+                term: "Market Economy",
+                definition: "An economic system where decisions about production, investment, and distribution are guided by price signals created by supply and demand.",
+                example: "In the US market economy, companies decide what to produce based on what consumers are willing to buy.",
+                category: "Economic Systems"
+            },
+            {
+                term: "Monopoly",
+                definition: "A market structure where a single company controls the entire supply of a particular good or service.",
+                example: "A local utility company might have a monopoly on electricity in a specific area.",
+                category: "Market Structures"
+            },
+            {
+                term: "Elasticity",
+                definition: "A measure of how responsive one variable is to changes in another variable, especially price elasticity of demand.",
+                example: "Gasoline has inelastic demand because people still need to drive even when prices rise.",
+                category: "Microeconomics"
+            },
+            {
+                term: "Fiscal Policy",
+                definition: "Government actions involving taxation and spending to influence the economy.",
+                example: "During a recession, the government might cut taxes or increase spending to stimulate economic growth.",
+                category: "Government Policy"
+            },
+            {
+                term: "Monetary Policy",
+                definition: "Actions taken by a central bank to control the money supply and interest rates to achieve economic goals.",
+                example: "The Federal Reserve might lower interest rates to encourage borrowing and investment during economic downturns.",
+                category: "Government Policy"
+            },
+            {
+                term: "Interest Rate",
+                definition: "The cost of borrowing money, expressed as a percentage of the amount borrowed.",
+                example: "A 5% interest rate on a $1,000 loan means you pay $50 per year in interest.",
+                category: "Finance"
+            },
+            {
+                term: "Capital",
+                definition: "Resources used to produce goods and services, including physical capital (machines, buildings) and human capital (skills, education).",
+                example: "A factory's machinery is physical capital, while workers' technical skills represent human capital.",
+                category: "Factors of Production"
+            },
+            {
+                term: "Entrepreneur",
+                definition: "A person who organizes and operates a business, taking on financial risks in the hope of profit.",
+                example: "Steve Jobs was an entrepreneur who co-founded Apple and revolutionized the technology industry.",
+                category: "Business"
+            },
+            {
+                term: "Bull Market",
+                definition: "A financial market condition where prices are rising or are expected to rise, characterized by investor optimism.",
+                example: "The stock market experienced a bull market from 2009 to 2020 with generally rising prices.",
+                category: "Finance"
+            },
+            {
+                term: "Bear Market",
+                definition: "A financial market condition where prices are falling or expected to fall by 20% or more from recent highs.",
+                example: "The 2008 financial crisis created a bear market as stock prices plummeted.",
+                category: "Finance"
+            },
+            {
+                term: "Trade Deficit",
+                definition: "When a country imports more goods and services than it exports, resulting in negative net exports.",
+                example: "The US often has a trade deficit with China, importing more Chinese goods than it exports to China.",
+                category: "International Trade"
+            },
+            {
+                term: "Comparative Advantage",
+                definition: "The ability of a country or individual to produce a good at a lower opportunity cost than others.",
+                example: "Brazil has a comparative advantage in coffee production due to its ideal climate and soil conditions.",
+                category: "International Trade"
+            },
+            {
+                term: "Consumer Price Index (CPI)",
+                definition: "A measure that tracks changes in the cost of a basket of goods and services typically purchased by consumers.",
+                example: "If the CPI rises from 100 to 103, it indicates a 3% increase in the general price level.",
+                category: "Economic Indicators"
+            },
+            {
+                term: "Recession",
+                definition: "A significant decline in economic activity across the economy lasting more than a few months.",
+                example: "The 2008-2009 recession saw high unemployment, declining GDP, and widespread business failures.",
+                category: "Economic Cycles"
+            },
+            {
+                term: "Subsidy",
+                definition: "A government payment or tax break given to businesses or individuals to encourage certain economic activities.",
+                example: "The government might provide subsidies to farmers to keep food prices affordable for consumers.",
+                category: "Government Policy"
+            },
+            {
+                term: "Price Ceiling",
+                definition: "A government-imposed maximum price that can be charged for a good or service.",
+                example: "Rent control laws set price ceilings on apartment rents to keep housing affordable.",
+                category: "Government Intervention"
+            },
+            {
+                term: "Price Floor",
+                definition: "A government-imposed minimum price that must be paid for a good or service.",
+                example: "Minimum wage laws establish a price floor for labor, ensuring workers receive at least a certain hourly wage.",
+                category: "Government Intervention"
+            },
+            {
+                term: "Public Good",
+                definition: "A good or service that is available to all members of society and whose consumption by one person doesn't reduce availability to others.",
+                example: "National defense and public parks are examples of public goods that benefit everyone.",
+                category: "Market Failures"
+            },
+            {
+                term: "Externality",
+                definition: "A cost or benefit that affects parties who did not choose to incur that cost or benefit.",
+                example: "Pollution from a factory is a negative externality that affects the health of nearby residents.",
+                category: "Market Failures"
+            }
+        ];
+
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let studiedCards = new Set();
+        let isQuizMode = false;
+        let quizScore = 0;
+        let quizQuestions = 0;
+        let currentQuizAnswer = null;
+
+        function updateStats() {
+            document.getElementById('currentCard').textContent = currentCardIndex + 1;
+            document.getElementById('totalCards').textContent = economicsTerms.length;
+            document.getElementById('studiedCards').textContent = studiedCards.size;
+            document.getElementById('quizScore').textContent = quizQuestions > 0 ? Math.round((quizScore / quizQuestions) * 100) + '%' : '0%';
+            
+            const progress = ((currentCardIndex + 1) / economicsTerms.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function displayCard() {
+            const card = economicsTerms[currentCardIndex];
+            document.getElementById('term').textContent = card.term;
+            document.getElementById('definition').textContent = card.definition;
+            document.getElementById('example').textContent = 'Example: ' + card.example;
+            document.getElementById('category').textContent = card.category;
+            
+            studiedCards.add(currentCardIndex);
+            updateStats();
+            
+            if (isFlipped) {
+                toggleCard();
+            }
+        }
+
+        function toggleCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex + 1) % economicsTerms.length;
+            displayCard();
+        }
+
+        function prevCard() {
+            currentCardIndex = currentCardIndex === 0 ? economicsTerms.length - 1 : currentCardIndex - 1;
+            displayCard();
+        }
+
+        function jumpToCard(index) {
+            currentCardIndex = Math.max(0, Math.min(index, economicsTerms.length - 1));
+            displayCard();
+        }
+
+        function shuffleCards() {
+            for (let i = economicsTerms.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [economicsTerms[i], economicsTerms[j]] = [economicsTerms[j], economicsTerms[i]];
+            }
+            currentCardIndex = 0;
+            displayCard();
+        }
+
+        function resetProgress() {
+            studiedCards.clear();
+            currentCardIndex = 0;
+            quizScore = 0;
+            quizQuestions = 0;
+            displayCard();
+        }
+
+        function toggleQuizMode() {
+            isQuizMode = !isQuizMode;
+            if (isQuizMode) {
+                document.getElementById('flashcardMode').style.display = 'none';
+                document.getElementById('quizMode').classList.add('active');
+                startQuiz();
+            } else {
+                document.getElementById('flashcardMode').style.display = 'block';
+                document.getElementById('quizMode').classList.remove('active');
+            }
+        }
+
+        function startQuiz() {
+            const card = economicsTerms[currentCardIndex];
+            document.getElementById('quizCategory').textContent = card.category;
+            document.getElementById('quizTerm').textContent = card.term;
+            
+            // Generate quiz options
+            const options = [card.definition];
+            while (options.length < 4) {
+                const randomCard = economicsTerms[Math.floor(Math.random() * economicsTerms.length)];
+                if (!options.includes(randomCard.definition)) {
+                    options.push(randomCard.definition);
+                }
+            }
+            
+            // Shuffle options
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            
+            currentQuizAnswer = card.definition;
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option';
+                optionElement.textContent = option.length > 100 ? option.substring(0, 100) + '...' : option;
+                optionElement.onclick = () => selectQuizOption(optionElement, option);
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+
+        function selectQuizOption(element, selectedAnswer) {
+            // Remove previous selections
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+                opt.onclick = null;
+            });
+            
+            // Show correct answer
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                if (opt.textContent.includes(currentQuizAnswer.substring(0, 50))) {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            // Mark selected answer
+            if (selectedAnswer === currentQuizAnswer) {
+                element.classList.add('correct');
+                quizScore++;
+            } else {
+                element.classList.add('incorrect');
+            }
+            
+            quizQuestions++;
+            updateStats();
+            
+            document.getElementById('nextQuizBtn').style.display = 'block';
+        }
+
+        function nextQuizQuestion() {
+            document.getElementById('nextQuizBtn').style.display = 'none';
+            nextCard();
+            startQuiz();
+        }
+
+        function showOnlyCategory() {
+            const categories = [...new Set(economicsTerms.map(term => term.category))];
+            const selectedCategory = categories[Math.floor(Math.random() * categories.length)];
+            
+            const filteredTerms = economicsTerms.filter(term => term.category === selectedCategory);
+            const randomIndex = Math.floor(Math.random() * filteredTerms.length);
+            const targetIndex = economicsTerms.indexOf(filteredTerms[randomIndex]);
+            
+            jumpToCard(targetIndex);
+            alert(`Showing a random term from: ${selectedCategory}`);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (event) => {
+            if (event.code === 'Space') {
+                event.preventDefault();
+                toggleCard();
+            } else if (event.code === 'ArrowRight') {
+                event.preventDefault();
+                nextCard();
+            } else if (event.code === 'ArrowLeft') {
+                event.preventDefault();
+                prevCard();
+            } else if (event.code === 'KeyQ') {
+                event.preventDefault();
+                toggleQuizMode();
+            } else if (event.code === 'KeyS') {
+                event.preventDefault();
+                shuffleCards();
+            }
+        });
+
+        // Initialize
+        displayCard();
+    </script>
+</body>
+</html>
